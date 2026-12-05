@@ -55,10 +55,14 @@ namespace MoPhongMaDiTuan.GiaoDien
             g.SmoothingMode = SmoothingMode.AntiAlias;
             TinhKichThuoc(out int n, out int cellSize, out int offsetX, out int offsetY);
 
-            using SolidBrush brushSang = new SolidBrush(Color.FromArgb(240, 217, 181));
-            using SolidBrush brushToi = new SolidBrush(Color.FromArgb(181, 136, 99));
-            using SolidBrush brushDaDi = new SolidBrush(Color.FromArgb(150, 205, 150));
-            using SolidBrush brushQuayLui = new SolidBrush(Color.FromArgb(235, 105, 105));
+            using SolidBrush brushSang = new SolidBrush(BangMau.OSang);
+            using SolidBrush brushToi = new SolidBrush(BangMau.OToi);
+            using SolidBrush brushQuanMa = new SolidBrush(BangMau.OQuanMa);
+            using SolidBrush brushDaDi = new SolidBrush(BangMau.ODaDi);
+            using SolidBrush brushQuayLui = new SolidBrush(BangMau.OQuayLui);
+            using Pen butVien = new Pen(BangMau.OVien);
+            using SolidBrush brushMa = new SolidBrush(BangMau.QuanMa);
+            using SolidBrush brushSo = new SolidBrush(BangMau.ChuSo);
             using Font fontSo = new Font("Segoe UI", Math.Max(7, cellSize / 5), FontStyle.Bold);
             using Font fontMa = new Font("Segoe UI Symbol", Math.Max(14, cellSize / 2), FontStyle.Bold);
             using StringFormat sfGiua = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
@@ -74,7 +78,7 @@ namespace MoPhongMaDiTuan.GiaoDien
 
                     Brush brushNen;
                     if (row == CurrentKnightX && col == CurrentKnightY)
-                        brushNen = Brushes.Gold;                              // Ô quân Mã đang đứng
+                        brushNen = brushQuanMa;                               // Ô quân Mã đang đứng
                     else if (OQuayLui.HasValue && OQuayLui.Value.x == row && OQuayLui.Value.y == col)
                         brushNen = brushQuayLui;                              // Ô vừa quay lui
                     else if (giaTri >= 0)
@@ -83,14 +87,14 @@ namespace MoPhongMaDiTuan.GiaoDien
                         brushNen = ((row + col) % 2 == 0) ? brushSang : brushToi;
 
                     g.FillRectangle(brushNen, rect);
-                    g.DrawRectangle(Pens.DimGray, rect);
+                    g.DrawRectangle(butVien, rect);
                 }
             }
 
-            // 2. Vẽ đường đi nối tâm các ô theo thứ tự bước
-            if (DuongDi != null && DuongDi.Count > 1)
+            // 2. Vẽ đường đi nối tâm các ô theo thứ tự bước (đọc bật/tắt và độ đậm từ CauHinhGiaoDien)
+            if (CauHinhGiaoDien.HienDuongNoi && DuongDi != null && DuongDi.Count > 1)
             {
-                using Pen butDuongDi = new Pen(Color.FromArgb(170, 30, 90, 200), Math.Max(2, cellSize / 14f));
+                using Pen butDuongDi = new Pen(Color.FromArgb(CauHinhGiaoDien.DoDamDuongNoi, BangMau.DuongDi), Math.Max(2, cellSize / 14f));
                 butDuongDi.StartCap = LineCap.Round;
                 butDuongDi.EndCap = LineCap.Round;
                 for (int i = 1; i < DuongDi.Count; i++)
@@ -99,7 +103,7 @@ namespace MoPhongMaDiTuan.GiaoDien
                 }
             }
 
-            // 3. Vẽ số thứ tự bước (góc trên trái ô) và quân Mã (♞)
+            // 3. Vẽ số thứ tự bước và biểu tượng quân Mã (đọc cấu hình hiển thị từ CauHinhGiaoDien)
             for (int row = 0; row < n; row++)
             {
                 for (int col = 0; col < n; col++)
@@ -108,12 +112,14 @@ namespace MoPhongMaDiTuan.GiaoDien
                     int giaTri = BoardData.MaTran[row, col];
                     if (row == CurrentKnightX && col == CurrentKnightY)
                     {
-                        g.DrawString("♞", fontMa, Brushes.Black, rect, sfGiua);
+                        g.DrawString(CauHinhGiaoDien.BieuTuongQuanMa, fontMa, brushMa, rect, sfGiua);
                     }
                     if (giaTri >= 0)
                     {
+                        int soHienThi = CauHinhGiaoDien.DanhSoTuMot ? giaTri + 1 : giaTri;
+                        StringFormat viTriSo = CauHinhGiaoDien.CanGiuaSo ? sfGiua : sfGoc;
                         Rectangle rectSo = new Rectangle(rect.X + 2, rect.Y + 1, rect.Width - 2, rect.Height - 1);
-                        g.DrawString(giaTri.ToString(), fontSo, Brushes.DarkGreen, rectSo, sfGoc);
+                        g.DrawString(soHienThi.ToString(), fontSo, brushSo, rectSo, viTriSo);
                     }
                 }
             }
