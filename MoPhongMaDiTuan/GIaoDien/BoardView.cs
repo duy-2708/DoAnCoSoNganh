@@ -91,11 +91,10 @@ namespace MoPhongMaDiTuan.GiaoDien
                 }
             }
 
-            // 2. Vẽ đường đi nối tâm các ô theo thứ tự bước
-            if (DuongDi != null && DuongDi.Count > 1)
+            // 2. Vẽ đường đi nối tâm các ô theo thứ tự bước (đọc bật/tắt và độ đậm từ CauHinhGiaoDien)
+            if (CauHinhGiaoDien.HienDuongNoi && DuongDi != null && DuongDi.Count > 1)
             {
-                // 170 là độ trong suốt (0 = trong suốt, 255 = đậm nhất)
-                using Pen butDuongDi = new Pen(Color.FromArgb(170, BangMau.DuongDi), Math.Max(2, cellSize / 14f));
+                using Pen butDuongDi = new Pen(Color.FromArgb(CauHinhGiaoDien.DoDamDuongNoi, BangMau.DuongDi), Math.Max(2, cellSize / 14f));
                 butDuongDi.StartCap = LineCap.Round;
                 butDuongDi.EndCap = LineCap.Round;
                 for (int i = 1; i < DuongDi.Count; i++)
@@ -104,7 +103,7 @@ namespace MoPhongMaDiTuan.GiaoDien
                 }
             }
 
-            // 3. Vẽ số thứ tự bước (góc trên trái ô) và quân Mã (♞)
+            // 3. Vẽ số thứ tự bước và biểu tượng quân Mã (đọc cấu hình hiển thị từ CauHinhGiaoDien)
             for (int row = 0; row < n; row++)
             {
                 for (int col = 0; col < n; col++)
@@ -113,12 +112,14 @@ namespace MoPhongMaDiTuan.GiaoDien
                     int giaTri = BoardData.MaTran[row, col];
                     if (row == CurrentKnightX && col == CurrentKnightY)
                     {
-                        g.DrawString("♞", fontMa, brushMa, rect, sfGiua);
+                        g.DrawString(CauHinhGiaoDien.BieuTuongQuanMa, fontMa, brushMa, rect, sfGiua);
                     }
                     if (giaTri >= 0)
                     {
+                        int soHienThi = CauHinhGiaoDien.DanhSoTuMot ? giaTri + 1 : giaTri;
+                        StringFormat viTriSo = CauHinhGiaoDien.CanGiuaSo ? sfGiua : sfGoc;
                         Rectangle rectSo = new Rectangle(rect.X + 2, rect.Y + 1, rect.Width - 2, rect.Height - 1);
-                        g.DrawString(giaTri.ToString(), fontSo, brushSo, rectSo, sfGoc);
+                        g.DrawString(soHienThi.ToString(), fontSo, brushSo, rectSo, viTriSo);
                     }
                 }
             }

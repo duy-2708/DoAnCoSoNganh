@@ -2,23 +2,38 @@ using System.Drawing;
 
 namespace MoPhongMaDiTuan.GiaoDien
 {
-    // Bảng màu của bàn cờ. Muốn đổi màu nào, chỉ sửa tên màu ở dòng đó.
-    // Tên màu dùng được: White, Black, Navy, Gold, LimeGreen, Red, DarkGreen, Blue, Orange, ...
     public static class BangMau
     {
-        // Ô bàn cờ
-        public static readonly Color OSang = Color.White;       // ô sáng: trắng
-        public static readonly Color OToi = Color.Navy;         // ô tối: xanh đen
-        public static readonly Color OVien = Color.Black;       // đường kẻ giữa các ô: đen
+        
+        public static int CheDoMau = 2;
 
-        // Trạng thái của ô
-        public static readonly Color OQuanMa = Color.Gold;      // ô quân Mã đang đứng: vàng
-        public static readonly Color ODaDi = Color.LimeGreen;   // ô đã đi qua: xanh lá
-        public static readonly Color OQuayLui = Color.Red;      // ô vừa quay lui: đỏ
+        
+        public static Color OSang => CheDoMau switch
+        {
+            1 => Color.AntiqueWhite, 
+            2 => Color.White,        
+            _ => Color.White         
+        };
 
-        // Chữ và đường đi
-        public static readonly Color ChuSo = Color.DarkGreen;   // số thứ tự bước
-        public static readonly Color QuanMa = Color.Black;      // hình quân Mã ♞
-        public static readonly Color DuongDi = Color.Black;     // đường nối các bước (độ trong suốt chỉnh trong BoardView)
+        
+        public static Color OToi => CheDoMau switch
+        {
+            1 => Color.Peru,         
+            2 => Color.DimGray,     
+            _ => Color.Navy          
+        };
+
+        // Đường kẻ viền giữa các ô
+        public static readonly Color OVien = Color.Black;
+
+        // Màu trạng thái các ô
+        public static readonly Color OQuanMa = Color.Gold;      
+        public static readonly Color ODaDi = Color.LimeGreen;   
+        public static readonly Color OQuayLui = Color.Red;      
+
+        // Màu chữ, quân Mã và đường nối
+        public static readonly Color ChuSo = Color.DarkGreen;   
+        public static readonly Color QuanMa = Color.Black;      
+        public static readonly Color DuongDi = Color.Black;     
     }
 }

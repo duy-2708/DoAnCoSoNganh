@@ -18,7 +18,7 @@ namespace MoPhongMaDiTuan.GiaoDien
         private Label _lblSoLanQuayLui = null!;
         private Label _lblThoiGian = null!;
         private Label _lblTocDo = null!;
-        private ComboBox _cboKichThuoc = null!;
+        private NumericUpDown _nudKichThuoc = null!;
         private ComboBox _cboThuatToan = null!;
         private Button _btnBatDau = null!;
         private Button _btnTamDung = null!;
@@ -59,8 +59,8 @@ namespace MoPhongMaDiTuan.GiaoDien
             this.MinimumSize = new Size(S(760), S(660));
             this.StartPosition = FormStartPosition.CenterScreen;
 
-            _board = new Board(8);
-            _knight = new Knight(0, 0);
+            _board = new Board(CauHinhGiaoDien.KichThuocMacDinh);
+            _knight = new Knight(0,0); //-> Vi tri dat quan co
 
             _timer = new System.Windows.Forms.Timer();
             _timer.Tick += Timer_Tick;
@@ -69,10 +69,10 @@ namespace MoPhongMaDiTuan.GiaoDien
             Font fontThuong = new Font("Segoe UI", 9.5f);
             int beRongNoiDung = S(250);   // bề rộng vùng nội dung của bảng điều khiển
 
-            // --- BẢNG ĐIỀU KHIỂN BÊN PHẢI: xếp dọc tự động, không dùng tọa độ cố định ---
+            // --- BẢNG ĐIỀU KHIỂN: xếp dọc tự động, trái/phải lấy từ CauHinhGiaoDien ---
             TableLayoutPanel pnlRight = new TableLayoutPanel
             {
-                Dock = DockStyle.Right,
+                Dock = CauHinhGiaoDien.BangDieuKhienBenTrai ? DockStyle.Left : DockStyle.Right,
                 Width = beRongNoiDung + S(30),
                 Padding = new Padding(S(12), S(8), S(12), S(8)),
                 BackColor = Color.WhiteSmoke,
@@ -94,17 +94,21 @@ namespace MoPhongMaDiTuan.GiaoDien
                 new Label { Text = text, AutoSize = true, MaximumSize = new Size(beRongNoiDung, 0), Font = font };
 
             Label lblSize = TaoNhan("1. Kích thước bàn cờ (N):", fontTieuDe);
-            _cboKichThuoc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = fontThuong };
-            _cboKichThuoc.Items.AddRange(new object[] { "3 x 3", "4 x 4", "5 x 5", "6 x 6", "7 x 7", "8 x 8" });
-            _cboKichThuoc.SelectedIndex = 5;
-            _cboKichThuoc.SelectedIndexChanged += (s, e) => DungVaResetBanCo();
+            _nudKichThuoc = new NumericUpDown
+            {
+                Minimum = 3,
+                Maximum = CauHinhGiaoDien.KichThuocToiDa,
+                Value = CauHinhGiaoDien.KichThuocMacDinh,
+                Font = fontThuong
+            };
+            _nudKichThuoc.ValueChanged += (s, e) => DungVaResetBanCo();
 
             Label lblAlgo = TaoNhan("2. Thuật toán giải:", fontTieuDe);
             _cboThuatToan = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = fontThuong };
             _cboThuatToan.Items.AddRange(new object[] { "Heuristic Warnsdorff", "Quay lui thuần (Backtracking)" });
             _cboThuatToan.SelectedIndex = 0;
 
-            _lblToaDo = TaoNhan("Xuất phát: (0, 0)\n(Click vào ô trên bàn cờ để chọn)", fontThuong);
+            _lblToaDo = TaoNhan($"Xuất phát: ({_knight.StartX}, {_knight.StartY})\n(Click vào ô trên bàn cờ để chọn)", fontThuong);
 
             _btnBatDau = new Button
             {
@@ -133,7 +137,7 @@ namespace MoPhongMaDiTuan.GiaoDien
             _btnLamLai.Click += (s, e) => LamLai();
 
             Label lblTocDoTieuDe = TaoNhan("3. Tốc độ mô phỏng:", fontTieuDe);
-            _trkTocDo = new TrackBar { Minimum = 1, Maximum = 10, Value = 4, TickFrequency = 1 };
+            _trkTocDo = new TrackBar { Minimum = 1, Maximum = 10, Value = CauHinhGiaoDien.TocDoMacDinh, TickFrequency = 1 };
             _trkTocDo.ValueChanged += (s, e) => CapNhatTocDo();
             _lblTocDo = TaoNhan("", fontThuong);
 
@@ -150,7 +154,7 @@ namespace MoPhongMaDiTuan.GiaoDien
 
             pnlRight.SuspendLayout();
             Them(lblSize, 6, false);
-            Them(_cboKichThuoc, 2);
+            Them(_nudKichThuoc, 2);
             Them(lblAlgo, 12, false);
             Them(_cboThuatToan, 2);
             Them(_lblToaDo, 10, false);
@@ -174,8 +178,8 @@ namespace MoPhongMaDiTuan.GiaoDien
                 Dock = DockStyle.Fill,
                 BoardData = _board,
                 DuongDi = _duongDi,
-                CurrentKnightX = 0,
-                CurrentKnightY = 0
+                CurrentKnightX = _knight.StartX,
+                CurrentKnightY = _knight.StartY,
             };
 
             _boardView.OnCellClicked += (row, col) =>
@@ -280,7 +284,7 @@ namespace MoPhongMaDiTuan.GiaoDien
 
         private void DungVaResetBanCo()
         {
-            int n = _cboKichThuoc.SelectedIndex + 3;   // danh sách bắt đầu từ 3 x 3
+            int n = (int)_nudKichThuoc.Value;   // Lấy N trực tiếp từ ô nhập số
             _board = new Board(n);
             _knight = new Knight(0, 0);
             _boardView.BoardData = _board;
@@ -367,7 +371,7 @@ namespace MoPhongMaDiTuan.GiaoDien
 
         private void KhoaDieuKhien(bool dangGiai)
         {
-            _cboKichThuoc.Enabled = !dangGiai;
+            _nudKichThuoc.Enabled = !dangGiai;
             _cboThuatToan.Enabled = !dangGiai;
             _boardView.ChoPhepChon = !dangGiai;
         }
