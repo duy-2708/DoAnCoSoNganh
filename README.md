@@ -38,7 +38,7 @@ Các chương trình dòng lệnh mở bằng file `.slnx` trong từng thư m�
 - Click chuột vào một ô để chọn ô xuất phát.
 - Chọn thuật toán: Heuristic Warnsdorff hoặc quay lui thuần túy.
 - Mô phỏng từng bước: đánh số thứ tự ô, vẽ đường đi. Ô vừa bị gỡ khi quay lui được tô đỏ.
-- Điều khiển: **Bắt đầu / Tiếp tục**, **Tạm dừng**, **Từng bước**, **Làm lại**, thanh **tốc độ** 10 mức.
+- Điều khiển: **Bắt đầu / Tiếp tục**, **Tạm dừng**, **Từng bước**, **Làm lại**,**Đổi màu bàn cờ**, thanh **tốc độ** 10 mức.
 - Thống kê: số nước đã thử, số lần quay lui, thời gian tính toán.
 
 ## Lưu ý
