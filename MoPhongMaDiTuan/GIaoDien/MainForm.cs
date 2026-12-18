@@ -108,6 +108,17 @@ namespace MoPhongMaDiTuan.GiaoDien
             _cboThuatToan.Items.AddRange(new object[] { "Heuristic Warnsdorff", "Quay lui thuần (Backtracking)" });
             _cboThuatToan.SelectedIndex = 0;
 
+            // Danh sách thả xuống chọn bảng màu bàn cờ (đổi màu ngay, kể cả khi đang mô phỏng)
+            Label lblMau = TaoNhan("3. Màu bàn cờ:", fontTieuDe);
+            ComboBox cboMau = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = fontThuong };
+            cboMau.Items.AddRange(BangMau.TenCheDoMau);
+            cboMau.SelectedIndex = BangMau.CheDoMau - 1;
+            cboMau.SelectedIndexChanged += (s, e) =>
+            {
+                BangMau.CheDoMau = cboMau.SelectedIndex + 1;
+                _boardView.Invalidate();
+            };
+
             _lblToaDo = TaoNhan($"Xuất phát: ({_knight.StartX}, {_knight.StartY})\n(Click vào ô trên bàn cờ để chọn)", fontThuong);
 
             _btnBatDau = new Button
@@ -136,12 +147,12 @@ namespace MoPhongMaDiTuan.GiaoDien
             _btnLamLai = new Button { Text = "↺ Làm lại", Height = S(36), Font = fontThuong, Cursor = Cursors.Hand };
             _btnLamLai.Click += (s, e) => LamLai();
 
-            Label lblTocDoTieuDe = TaoNhan("3. Tốc độ mô phỏng:", fontTieuDe);
+            Label lblTocDoTieuDe = TaoNhan("4. Tốc độ mô phỏng:", fontTieuDe);
             _trkTocDo = new TrackBar { Minimum = 1, Maximum = 10, Value = CauHinhGiaoDien.TocDoMacDinh, TickFrequency = 1 };
             _trkTocDo.ValueChanged += (s, e) => CapNhatTocDo();
             _lblTocDo = TaoNhan("", fontThuong);
 
-            Label lblThongKe = TaoNhan("4. Thống kê:", fontTieuDe);
+            Label lblThongKe = TaoNhan("5. Thống kê:", fontTieuDe);
             _lblSoNuocThu = TaoNhan("", fontThuong);
             _lblSoLanQuayLui = TaoNhan("", fontThuong);
             _lblThoiGian = TaoNhan("", fontThuong);
@@ -157,6 +168,8 @@ namespace MoPhongMaDiTuan.GiaoDien
             Them(_nudKichThuoc, 2);
             Them(lblAlgo, 12, false);
             Them(_cboThuatToan, 2);
+            Them(lblMau, 12, false);
+            Them(cboMau, 2);
             Them(_lblToaDo, 10, false);
             Them(_btnBatDau, 12);
             Them(hangNut, 6);

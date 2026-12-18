@@ -5,7 +5,11 @@ namespace MoPhongMaDiTuan.GiaoDien
     public static class BangMau
     {
         
+        // Chế độ màu đang dùng: 1 = Gỗ, 2 = Trắng – Xám, 3 = Trắng – Xanh navy
         public static int CheDoMau = 2;
+
+        // Tên các chế độ màu, hiển thị trong danh sách thả xuống "Màu bàn cờ" (thứ tự khớp với CheDoMau 1, 2, 3)
+        public static readonly string[] TenCheDoMau = { "Gỗ (kem – nâu)", "Trắng – Xám", "Trắng – Xanh navy" };
 
         
         public static Color OSang => CheDoMau switch
